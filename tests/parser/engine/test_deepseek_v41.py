@@ -263,7 +263,7 @@ def test_partial_tag_after_gt_is_held_back(partial_tag):
     assert config.arg_value_extender(raw) is None
 
 
-def _stream_text_argument(body, schema, chunk_size, name="text"):
+def _stream_text_argument(body, schema, chunk_size, name="text", declared_name="text"):
     text = (
         '<｜DSML｜ calls>\n<｜DSML｜ invoke name="emit">\n'
         f'<｜DSML｜ parameter name="{name}" string="true">{body}'
@@ -276,7 +276,7 @@ def _stream_text_argument(body, schema, chunk_size, name="text"):
                 "name": "emit",
                 "parameters": {
                     "type": "object",
-                    "properties": {"text": schema},
+                    "properties": {declared_name: schema},
                 },
             },
         }
@@ -350,3 +350,11 @@ def test_nullable_string_streams_once_it_cannot_be_null(schema):
     assert len(arg_chunks) > len(body) // 2
     assert max(map(len, arg_chunks)) < 16
     assert json.loads("".join(arg_chunks)) == {"text": body}
+
+
+def test_escaped_nullable_key_uses_declared_schema():
+    key = r"trace\id"
+    chunks = _stream_text_argument(
+        "null", {"type": ["string", "null"]}, chunk_size=1, name=key, declared_name=key
+    )
+    assert json.loads("".join(chunks)) == {key: None}

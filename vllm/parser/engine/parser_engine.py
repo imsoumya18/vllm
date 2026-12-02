@@ -453,6 +453,8 @@ class ParserEngine(Parser):
         end = last_colon + 1
         while end < len(json_str) and json_str[end] in (" ", "\t", "\n", "\r"):
             end += 1
+        if string_keys is not None and last_key is not None and "\\" in last_key:
+            last_key = json.loads(f'"{last_key}"')
         policy: bool | None = False
         if string_keys is not None:
             policy = (
